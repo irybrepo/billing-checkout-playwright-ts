@@ -10,6 +10,8 @@ End-to-end Playwright TypeScript test automation framework validating e-commerce
 billing-checkout-playwright-ts/
 ├── .github/workflows/
 │   └── playwright.yml                 # CI pipeline running Prettier, TypeScript, ESLint, Playwright
+├── docs/
+│   └── test-coverage-map.jpg          # Visual test coverage diagram synchronized with main branch
 ├── fixtures/
 │   └── base.fixture.ts                # Custom dependency injection, telemetry blocking, session reuse
 ├── pages/
@@ -33,6 +35,10 @@ billing-checkout-playwright-ts/
 ├── playwright.config.ts               # Setup project dependency, headless config, trace/screenshot settings
 └── tsconfig.json                      # Strict TypeScript compiler configuration
 ```
+
+## Visual Coverage Map
+
+![Test Coverage Map](docs/test-coverage-map.jpg)
 
 ## Verification Layers (17 Specs)
 
