@@ -1,4 +1,3 @@
-cat << 'EOF' > README.md
 # billing-checkout-playwright-ts
 
 End-to-end Playwright TypeScript test automation framework validating e-commerce billing math, tax rounding precision, runtime API contracts, checkout flows against [SauceDemo](https://www.saucedemo.com).
