@@ -1,10 +1,10 @@
-# billing-checkout-playwright-ts
+# Billing checkout autotest | www.saucedemo.com
 
-End-to-end Playwright TypeScript test automation framework validating e-commerce billing math, tax rounding precision, runtime API contracts, checkout flows against [SauceDemo](https://www.saucedemo.com).
+End-to-end Playwright TypeScript test automation framework validating e-commerce billing math, tax rounding precision, runtime API contracts, checkout flows against [www.saucedemo.com](https://www.saucedemo.com).
 
 **Status:** Active (17 Playwright tests passing in CI)
 
-## Target Testing Scope - [SauceDemo](https://www.saucedemo.com)
+## Automated Testing Scope
 
 | Route | Page Module | Verified Functionality |
 | :--- | :--- | :--- |
