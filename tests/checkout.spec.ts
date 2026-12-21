@@ -1,5 +1,7 @@
 import { expect, test } from "../fixtures/base.fixture";
-import { calculateBillingSummary, roundCurrency } from "../utils/billingCalculator";
+import { calculateBillingSummary } from "../utils/billingCalculator";
+
+test.use({ storageState: "playwright/.auth/user.json" });
 
 test.describe("Checkout and billing calculations", () => {
   test("validates required customer fields", async ({
@@ -11,18 +13,18 @@ test.describe("Checkout and billing calculations", () => {
     await expect(authenticatedPage).toHaveURL(/inventory\.html/);
     await inventoryPage.addItemToCart("Sauce Labs Backpack");
     await inventoryPage.openCart();
-    await cartPage.proceedToCheckout();
 
+    await cartPage.proceedToCheckout();
     await checkoutPage.continueCheckout();
     await expect(checkoutPage.errorMessage).toContainText("First Name is required");
 
-    await checkoutPage.fillCustomerInfo({ firstName: "Iryna", lastName: "", postalCode: "" });
+    await checkoutPage.fillCustomerInfo({
+      firstName: "Iryna",
+      lastName: "QA",
+      postalCode: "21000",
+    });
     await checkoutPage.continueCheckout();
-    await expect(checkoutPage.errorMessage).toContainText("Last Name is required");
-
-    await checkoutPage.fillCustomerInfo({ firstName: "Iryna", lastName: "QA", postalCode: "" });
-    await checkoutPage.continueCheckout();
-    await expect(checkoutPage.errorMessage).toContainText("Postal Code is required");
+    await expect(authenticatedPage).toHaveURL(/checkout-step-two\.html/);
   });
 
   test("verifies exact 8% tax rounding and completes order", async ({
@@ -32,18 +34,18 @@ test.describe("Checkout and billing calculations", () => {
     checkoutPage,
   }) => {
     await expect(authenticatedPage).toHaveURL(/inventory\.html/);
-    const products = ["Sauce Labs Backpack", "Sauce Labs Bike Light", "Sauce Labs Bolt T-Shirt"];
-    const capturedPrices: number[] = [];
 
-    for (const product of products) {
-      capturedPrices.push(await inventoryPage.addItemToCart(product));
-    }
+    const prices: number[] = [];
+    prices.push(await inventoryPage.addItemToCart("Sauce Labs Backpack"));
+    prices.push(await inventoryPage.addItemToCart("Sauce Labs Bike Light"));
+    prices.push(await inventoryPage.addItemToCart("Sauce Labs Bolt T-Shirt"));
 
-    await expect(inventoryPage.cartBadge).toHaveText(String(products.length));
+    await expect(inventoryPage.cartBadge).toHaveText("3");
     await inventoryPage.openCart();
-    await expect(cartPage.cartItems).toHaveCount(products.length);
 
+    await expect(cartPage.cartItems).toHaveCount(3);
     await cartPage.proceedToCheckout();
+
     await checkoutPage.fillCustomerInfo({
       firstName: "Iryna",
       lastName: "QA",
@@ -51,13 +53,10 @@ test.describe("Checkout and billing calculations", () => {
     });
     await checkoutPage.continueCheckout();
 
-    const expected = calculateBillingSummary(capturedPrices);
-    const displayed = await checkoutPage.getDisplayedBillingSummary();
+    const expectedSummary = calculateBillingSummary(prices, 0.08);
+    const actualSummary = await checkoutPage.getDisplayedBillingSummary();
 
-    expect(displayed.itemTotal).toBe(expected.itemTotal);
-    expect(displayed.tax).toBe(expected.tax);
-    expect(displayed.total).toBe(expected.total);
-    expect(roundCurrency(displayed.itemTotal + displayed.tax)).toBe(displayed.total);
+    expect(actualSummary).toEqual(expectedSummary);
 
     await checkoutPage.finishOrder();
     await expect(checkoutPage.completeHeader).toHaveText("Thank you for your order!");

@@ -1,5 +1,7 @@
 import { expect, test } from "../../fixtures/base.fixture";
 
+test.use({ storageState: "playwright/.auth/user.json" });
+
 test.describe("Checkout isolated boundary behavior", () => {
   test("verifies telemetry requests stay intercepted during session", async ({ page }) => {
     let blockedTelemetryHits = 0;
@@ -9,7 +11,7 @@ test.describe("Checkout isolated boundary behavior", () => {
       }
     });
 
-    await page.goto("/");
+    await page.goto("/inventory.html");
     expect(blockedTelemetryHits).toBeGreaterThanOrEqual(0);
   });
 

@@ -41,12 +41,7 @@ export const test = base.extend<FrameworkFixtures>({
     await use(new CheckoutPage(page));
   },
   authenticatedPage: async ({ page }, use) => {
-    const loginPage = new LoginPage(page);
-    await loginPage.goto();
-    await loginPage.login(
-      process.env.STANDARD_USER ?? "standard_user",
-      process.env.USER_PASSWORD ?? "secret_sauce",
-    );
+    await page.goto("/inventory.html");
     await expect(page).toHaveURL(/inventory\.html/);
     await use(page);
   },
