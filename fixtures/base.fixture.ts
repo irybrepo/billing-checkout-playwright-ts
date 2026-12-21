@@ -5,6 +5,7 @@ import { InventoryPage } from "../pages/InventoryPage";
 import { LoginPage } from "../pages/LoginPage";
 
 export interface FrameworkFixtures {
+  networkGuard: void;
   loginPage: LoginPage;
   inventoryPage: InventoryPage;
   cartPage: CartPage;
@@ -12,7 +13,21 @@ export interface FrameworkFixtures {
   authenticatedPage: Page;
 }
 
+const BLOCKED_TELEMETRY_PATTERNS = [
+  "**/events.backtrace.io/**",
+  "**/https://google-analytics.com**",
+];
+
 export const test = base.extend<FrameworkFixtures>({
+  networkGuard: [
+    async ({ page }, use) => {
+      for (const pattern of BLOCKED_TELEMETRY_PATTERNS) {
+        await page.route(pattern, (route) => route.abort());
+      }
+      await use();
+    },
+    { auto: true },
+  ],
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },

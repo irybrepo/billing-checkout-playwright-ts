@@ -7,4 +7,3 @@ End-to-end Playwright TypeScript test automation framework validating e-commerce
 Coverage Map:
 
 <img width="860" alt="Coverage Map Status" src="https://github.com/user-attachments/assets/e172279c-2c72-487e-b87a-ec8e0c9f6c5a" />
-
